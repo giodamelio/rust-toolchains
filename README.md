@@ -50,20 +50,20 @@ devShells.${system}.default = pkgs.mkShell {
 
 `flakeModules.default` imports every module. Options live under `perSystem.rust-toolchains`.
 
-| Module         | Adds                                                                          | Options                                                                                  |
-| -------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `toolchain`    | the pinned toolchain and a matching `rustPlatform` without rust-src           | `channel`, `toolchain`, `buildToolchain`, `rustPlatform`                                 |
-| `test-runner`  | `cargo-test-auto` (nextest if `.config/nextest.toml`)                         | `testRunner`                                                                             |
-| `devshell`     | `devShells.default`                                                           | `devShell.packages`, `devShell.shellHook`                                                |
-| `prek`         | pre-commit and pre-push hooks                                                 | `prek.enable`, `prek.hooks.<id>`, `prek.allHooksInPreCommit`                             |
-| `jj-fix`       | `jj fix` tools for rustfmt and alejandra                                      | `jjFix.enable`, `jjFix.edition`, `jjFix.tools.<name>`                                    |
-| `checks`       | `rust-build`, `rust-fmt`, `rust-clippy`, `rust-test`                          | `checks.enable`, `checks.package`, `checks.nativeBuildInputs`, `checks.buildInputs`      |
-| `formatter`    | `formatter` set to alejandra                                                  |                                                                                          |
-| `banner`       | a box of common commands on shell entry                                       | `banner.enable`, `banner.title`, `banner.commands`                                       |
-| `unused-deps`  | `cargo-unused-deps`, `cargo-unused-dev-deps` (pre-push)                       | `unusedDeps.enable`, `unusedDeps.package`, `unusedDeps.devDependencies.{enable,package}` |
-| `cargo-deny`   | `cargo-deny-check` (pre-push)                                                 | `cargoDeny.enable`, `cargoDeny.settings`                                                 |
-| `skills`       | an offline agent skills check on shell entry, `skills-install`, `skills-bump` | `skills.enable`, `skills.lockFile`, `skills.dir`, `skills.linkDirs`                      |
-| `update-check` | a box on shell entry when rust-toolchains has newer commits, checked daily    | `updateCheck.enable`                                                                     |
+| Module         | Adds                                                                                             | Options                                                                                  |
+| -------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `toolchain`    | the pinned toolchain and a matching `rustPlatform` without rust-src                              | `channel`, `toolchain`, `buildToolchain`, `rustPlatform`                                 |
+| `test-runner`  | `cargo-test-auto` (nextest if `.config/nextest.toml`)                                            | `testRunner`                                                                             |
+| `devshell`     | `devShells.default`                                                                              | `devShell.packages`, `devShell.shellHook`                                                |
+| `prek`         | pre-commit and pre-push hooks                                                                    | `prek.enable`, `prek.hooks.<id>`, `prek.allHooksInPreCommit`                             |
+| `jj-fix`       | `jj fix` tools for rustfmt and alejandra                                                         | `jjFix.enable`, `jjFix.edition`, `jjFix.tools.<name>`                                    |
+| `checks`       | `rust-build`, `rust-fmt`, `rust-clippy`, `rust-test`                                             | `checks.enable`, `checks.package`, `checks.nativeBuildInputs`, `checks.buildInputs`      |
+| `formatter`    | `formatter` set to alejandra                                                                     |                                                                                          |
+| `banner`       | a box of common commands on shell entry                                                          | `banner.enable`, `banner.title`, `banner.commands`                                       |
+| `unused-deps`  | `cargo-unused-deps`, `cargo-unused-dev-deps` (pre-push)                                          | `unusedDeps.enable`, `unusedDeps.package`, `unusedDeps.devDependencies.{enable,package}` |
+| `cargo-deny`   | `cargo-deny-check` (pre-push)                                                                    | `cargoDeny.enable`, `cargoDeny.settings`                                                 |
+| `skills`       | an offline agent skills check on shell entry, `skills-install`, `skills-bump`                    | `skills.enable`, `skills.lockFile`, `skills.dir`, `skills.linkDirs`                      |
+| `update-check` | a box on shell entry and a pre-commit hook when rust-toolchains has newer commits, checked daily | `updateCheck.enable`, `updateCheck.gitHook.enable`                                       |
 
 ## Manage agent skills
 

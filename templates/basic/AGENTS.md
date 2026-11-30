@@ -63,6 +63,7 @@ Remove entries when the command they describe goes away.
 ## Run the checks before you finish
 
 - `prek run --all-files` runs rustfmt, clippy and alejandra, the pre-commit hooks. <!-- module:prek -->
+- The `rust-toolchains-update-check` pre-commit hook fails while rust-toolchains has commits newer than the pin in `flake.lock`. Ask the user before running `nix flake update rust-toolchains`, since it changes the toolchain. <!-- module:updateCheck -->
 - `prek run --all-files --hook-stage pre-push` also runs the pre-push hooks, which are the commands below. <!-- module:prek -->
 - `cargo-test-auto` runs `cargo nextest run` when `.config/nextest.toml` exists, and `cargo test` otherwise.
 - `cargo-unused-deps` fails on dependencies flagged by Cargo's `unused_dependencies` lint. <!-- module:unusedDeps -->
