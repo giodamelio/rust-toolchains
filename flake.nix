@@ -365,56 +365,53 @@
               priority = 0;
             }
           ])
-          + import ./nix/lib/banner.nix {inherit (pkgs) lib pkgs;} {
+          + (import ./nix/lib/banner.nix {inherit (pkgs) lib pkgs;}).shellHook {
             title = "rust-toolchains";
             sectionOrder = ["Bump" "Check"];
-            commands = [
-              {
-                command = "nix run .#init";
-                description = "Generate a new project interactively";
-                section = "";
-              }
-              {
-                command = "nix flake update fenix";
-                description = "Bump stable to fenix's latest";
-                section = "Bump";
-              }
-              {
-                command = "bump-nightly [YYYY-MM-DD]";
-                description = "Bump the nightly pin in nightly.json";
-                section = "Bump";
-              }
-              {
-                command = "bump-template-skills [TAG]";
-                description = "Bump every template's agent skills lockfile";
-                section = "Bump";
-              }
-              {
-                command = "refresh-test-lockfiles [TEMPLATE...]";
-                description = "Regenerate tests/*/Cargo.lock from the templates";
-                section = "Bump";
-              }
-              {
-                command = "nix fmt";
-                description = "Format Nix, Rust and Markdown with treefmt";
-                section = "Check";
-              }
-              {
-                command = "prek run --all-files";
-                description = "Check formatting with treefmt";
-                section = "Check";
-              }
-              {
-                command = "nix flake check --all-systems";
-                description = "Evaluate every output on every system";
-                section = "Check";
-              }
-              {
-                command = "nix flake check '.?dir=tests'";
-                description = "Build and check the templates against this checkout";
-                section = "Check";
-              }
-            ];
+            commands = {
+              "" = [
+                {
+                  command = "nix run .#init";
+                  description = "Generate a new project interactively";
+                }
+              ];
+              Bump = [
+                {
+                  command = "nix flake update fenix";
+                  description = "Bump stable to fenix's latest";
+                }
+                {
+                  command = "bump-nightly [YYYY-MM-DD]";
+                  description = "Bump the nightly pin in nightly.json";
+                }
+                {
+                  command = "bump-template-skills [TAG]";
+                  description = "Bump every template's agent skills lockfile";
+                }
+                {
+                  command = "refresh-test-lockfiles [TEMPLATE...]";
+                  description = "Regenerate tests/*/Cargo.lock from the templates";
+                }
+              ];
+              Check = [
+                {
+                  command = "nix fmt";
+                  description = "Format Nix, Rust and Markdown with treefmt";
+                }
+                {
+                  command = "prek run --all-files";
+                  description = "Check formatting with treefmt";
+                }
+                {
+                  command = "nix flake check --all-systems";
+                  description = "Evaluate every output on every system";
+                }
+                {
+                  command = "nix flake check '.?dir=tests'";
+                  description = "Build and check the templates against this checkout";
+                }
+              ];
+            };
           };
       };
     });

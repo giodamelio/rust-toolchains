@@ -95,16 +95,17 @@ To add a project-specific tool, append it to `rust-toolchains.devShell.packages`
 Entering the devshell prints a box of common commands, titled with the crate name. When the project gains a CLI, script or workflow command someone will run often, add it to `rust-toolchains.banner.commands` in `flake.nix`:
 
 ```nix
-rust-toolchains.banner.commands = [
-  {
-    command = "cargo run -- serve";
-    description = "Start the server";
-    section = "Develop";
-  }
-];
+rust-toolchains.banner.commands = {
+  Develop = [
+    {
+      command = "cargo run -- serve";
+      description = "Start the server";
+    }
+  ];
+};
 ```
 
-The built-in sections are `Develop`, `Check`, `Agents` and `Maintain`. A new section name is listed after those, unless `rust-toolchains.banner.sectionOrder` places it. Commands without a `section` are listed at the top, above every section.
+The built-in sections are `Develop`, `Check`, `Agents` and `Maintain`. A new section name is listed after those, unless `rust-toolchains.banner.sectionOrder` places it. Commands under the `""` key are listed at the top, above every section.
 
 Remove entries when the command they describe goes away.
 

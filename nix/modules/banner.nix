@@ -13,6 +13,7 @@
     ...
   }: let
     cfg = config.rust-toolchains.banner;
+    banner = import ../lib/banner.nix {inherit lib pkgs;};
     cargoToml = self + "/Cargo.toml";
     enabled = name: options.rust-toolchains ? ${name} && config.rust-toolchains.${name}.enable;
   in {
@@ -31,18 +32,27 @@
         description = "Title of the banner box.";
       };
       commands = lib.mkOption {
-        type = lib.types.listOf (lib.types.submodule {
-          options = {
-            command = lib.mkOption {type = lib.types.str;};
-            description = lib.mkOption {type = lib.types.str;};
-            section = lib.mkOption {
-              type = lib.types.str;
-              default = "";
-              description = "The banner section this command is listed under. Commands with no section are listed first, above every section.";
+        # coercedTo converts each definition before merging, so list and
+        # attrset definitions from different modules mix.
+        type =
+          lib.types.coercedTo
+          (lib.types.attrsOf (lib.types.listOf lib.types.attrs))
+          banner.fromSections
+          (lib.types.listOf (lib.types.submodule {
+            options = {
+              command = lib.mkOption {type = lib.types.str;};
+              description = lib.mkOption {type = lib.types.str;};
+              section = lib.mkOption {
+                type = lib.types.str;
+                default = "";
+                description = "The banner section this command is listed under. Commands with no section are listed first, above every section.";
+              };
             };
-          };
-        });
-        description = "Commands listed in the banner, grouped by section. Definitions from several modules are concatenated.";
+          }));
+        description = ''
+          Commands listed in the banner, grouped by section. Definitions from several modules are concatenated.
+          Either a list of commands that each set `section`, or an attrset of section name to a list of commands.
+        '';
       };
       sectionOrder = lib.mkOption {
         type = lib.types.listOf lib.types.str;
@@ -128,7 +138,7 @@
         ];
 
       rust-toolchains.devShell.shellHook = lib.mkIf cfg.enable (lib.mkAfter (
-        import ../lib/banner.nix {inherit lib pkgs;} {inherit (cfg) title sectionOrder commands;}
+        banner.shellHook {inherit (cfg) title sectionOrder commands;}
       ));
     };
   });
