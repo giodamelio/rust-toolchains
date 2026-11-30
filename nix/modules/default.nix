@@ -19,6 +19,7 @@
     unused-deps = mk "unused-deps";
     cargo-deny = mk "cargo-deny";
     skills = mk "skills";
+    update-check = mk "update-check";
   };
 in
   modules

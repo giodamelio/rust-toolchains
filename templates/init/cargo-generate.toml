@@ -33,8 +33,9 @@ choices = [
   { value = "unusedDeps", label = "unusedDeps: unused dependency and dev-dependency pre-push hooks" },
   { value = "cargoDeny", label = "cargoDeny: cargo-deny pre-push hook" },
   { value = "skills", label = "skills: agent skills lockfile check" },
+  { value = "updateCheck", label = "updateCheck: daily check for a newer rust-toolchains" },
 ]
-default = ["prek", "jjFix", "checks", "banner", "unusedDeps", "cargoDeny", "skills"]
+default = ["prek", "jjFix", "checks", "banner", "unusedDeps", "cargoDeny", "skills", "updateCheck"]
 
 # The init wrapper fills in both counts from the base template's lockfile.
 [conditional.'modules.contains("skills")'.placeholders.install_skills]
