@@ -354,17 +354,46 @@
           })
         ];
         shellHook =
-          prekLib.mkShellHook (prekLib.mkConfig [
-            {
-              id = "treefmt";
-              name = "treefmt";
-              entry = "${pkgs.lib.getExe treefmt} --fail-on-change";
+          prekLib.mkShellHook (prekLib.mkConfig ([
+              {
+                id = "treefmt";
+                name = "treefmt";
+                entry = "${pkgs.lib.getExe treefmt} --fail-on-change";
+                language = "system";
+                files = "\\.(nix|rs|md)$";
+                stages = ["pre-commit" "pre-push"];
+                priority = 0;
+              }
+              {
+                id = "flake-check";
+                name = "nix flake check";
+                entry = pkgs.lib.getExe (pkgs.writeShellApplication {
+                  name = "prek-flake-check";
+                  text = "nix flake check --all-systems";
+                });
+                language = "system";
+                pass_filenames = false;
+                always_run = true;
+                stages = ["pre-push"];
+                priority = 1;
+              }
+            ]
+            # The tests flake only defines x86_64-linux checks. The full set
+            # includes VM tests, so only the init round trips run here and CI
+            # runs the rest.
+            ++ pkgs.lib.optional (system == "x86_64-linux") {
+              id = "init-matches";
+              name = "init matches the templates";
+              entry = pkgs.lib.getExe (pkgs.writeShellApplication {
+                name = "prek-init-matches";
+                text = "nix build --no-link '.?dir=tests#checks.x86_64-linux.init-matches-basic' '.?dir=tests#checks.x86_64-linux.init-matches-axum'";
+              });
               language = "system";
-              files = "\\.(nix|rs|md)$";
-              stages = ["pre-commit" "pre-push"];
-              priority = 0;
-            }
-          ])
+              pass_filenames = false;
+              always_run = true;
+              stages = ["pre-push"];
+              priority = 1;
+            }))
           + (import ./nix/lib/banner.nix {inherit (pkgs) lib pkgs;}).shellHook {
             title = "rust-toolchains";
             sectionOrder = ["Bump" "Check"];
