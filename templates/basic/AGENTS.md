@@ -52,9 +52,12 @@ rust-toolchains.banner.commands = [
   {
     command = "cargo run -- serve";
     description = "Start the server";
+    section = "Develop";
   }
 ];
 ```
+
+The built-in sections are `Develop`, `Check`, `Agents` and `Maintain`. A new section name is listed after those, unless `rust-toolchains.banner.sectionOrder` places it. Commands without a `section` are listed at the top, above every section.
 
 Remove entries when the command they describe goes away.
 

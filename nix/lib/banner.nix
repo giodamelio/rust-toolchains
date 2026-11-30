@@ -3,41 +3,72 @@
   pkgs,
 }: {
   title,
+  sectionOrder,
   commands,
 }: let
-  q = lib.escapeShellArg;
   esc = builtins.fromJSON ''"\u001b"'';
   sgr = code: "${esc}[${code}m";
+  len = lib.stringLength;
+  rep = n: s: lib.concatStrings (lib.genList (_: s) n);
+  max = lib.foldl' lib.max 0;
+  pad = n: s: s + rep (n - len s) " ";
 
-  width = lib.foldl' lib.max 0 (map (c: lib.stringLength c.command) commands);
-  pad = s: s + lib.concatStrings (lib.genList (_: " ") (width - lib.stringLength s));
+  # Unsectioned commands come first, without a heading. Sections missing from
+  # sectionOrder follow it, in the order commands name them.
+  unsectioned = lib.filter (c: c.section == "") commands;
+  sections =
+    lib.filter (s: s.commands != [])
+    (map (name: {
+        inherit name;
+        commands = lib.filter (c: c.section == name) commands;
+      })
+      (lib.remove "" (lib.unique (sectionOrder ++ map (c: c.section) commands))));
+
+  indent = "  ";
+  # Unsectioned commands are not indented, so their column is padded by the
+  # indent to keep every description aligned.
+  cmdWidth =
+    max (map (c: len c.command) commands)
+    + (
+      if sections != []
+      then len indent
+      else 0
+    );
+
+  body = paint: let
+    row = prefix: c: prefix + paint "1;97" (pad (cmdWidth - len prefix) c.command) + "  " + paint "90" c.description;
+    section = s: [(paint "1;36" s.name)] ++ map (row indent) s.commands;
+  in
+    lib.concatLists (lib.intersperse [""] (
+      lib.optional (unsectioned != []) (map (row "") unsectioned) ++ map section sections
+    ));
+
+  # Drawn here rather than by little_boxes, which counts colour codes as
+  # visible width. stringLength counts bytes, so non-ASCII text misaligns the
+  # right border.
+  plain = body (_: s: s);
+  width = max ([(len title + 4)] ++ map len plain);
+  inner = width + 2;
 
   render = colour: let
     paint = code: s:
       if colour
       then sgr code + s + sgr "0"
       else s;
-  in {
-    # A raw escape byte in shellHook breaks nix develop's env parsing, so the
-    # title's codes come from bash $'' quoting instead.
-    title =
-      if colour
-      then "$'\\e[1;35m'${q title}$'\\e[0m'"
-      else q title;
-    body = pkgs.writeText "banner.txt" (lib.concatMapStrings
-      (c: "${paint "1;97" (pad c.command)}  ${paint "90" c.description}\n")
-      commands);
-  };
-
-  box = r: "${lib.getExe pkgs.little_boxes} --charset rounded --title ${r.title} --file ${r.body} >&2";
+    border = paint "90";
+    top = border "╭─┤" + " ${paint "1;35" title} " + border ("├" + rep (inner - len title - 5) "─" + "╮");
+    line = text: painted: border "│" + " " + painted + rep (width - len text) " " + " " + border "│";
+    bottom = border ("╰" + rep inner "─" + "╯");
+  in
+    pkgs.writeText "banner.txt" (lib.concatLines (["" top] ++ lib.zipListsWith line plain (body paint) ++ [bottom ""]));
 in
   # Printed to stderr and only for a terminal, so `nix develop -c` output stays clean in scripts.
   ''
     if [ -t 2 ]; then
       if [ -n "''${NO_COLOR:-}" ]; then
-        ${box (render false)}
+        cat ${render false} >&2
       else
-        ${box (render true)}
+        cat ${render true} >&2
       fi
     fi
   ''

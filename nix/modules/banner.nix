@@ -35,9 +35,19 @@
           options = {
             command = lib.mkOption {type = lib.types.str;};
             description = lib.mkOption {type = lib.types.str;};
+            section = lib.mkOption {
+              type = lib.types.str;
+              default = "";
+              description = "The banner section this command is listed under. Commands with no section are listed first, above every section.";
+            };
           };
         });
-        description = "Commands listed in the banner. Definitions from several modules are concatenated.";
+        description = "Commands listed in the banner, grouped by section. Definitions from several modules are concatenated.";
+      };
+      sectionOrder = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = ["Develop" "Check" "Agents" "Maintain"];
+        description = "Order of the banner sections. Sections not listed follow, in the order commands first name them.";
       };
     };
 
@@ -47,65 +57,78 @@
           {
             command = "cargo run";
             description = "Build and run";
+            section = "Develop";
           }
           {
             command = "cargo-test-auto";
             description = "Run tests (nextest if .config/nextest.toml exists)";
+            section = "Develop";
           }
         ]
         ++ lib.optionals (enabled "prek" && !config.rust-toolchains.prek.allHooksInPreCommit) [
           {
             command = "prek run --all-files";
             description = "Run rustfmt, clippy and alejandra";
+            section = "Check";
           }
           {
             command = "prek run --all-files --hook-stage pre-push";
             description = "Run the pre-commit hooks plus tests";
+            section = "Check";
           }
         ]
         ++ lib.optional (enabled "prek" && config.rust-toolchains.prek.allHooksInPreCommit) {
           command = "prek run --all-files";
           description = "Run every hook, tests included";
+          section = "Check";
         }
         ++ lib.optional (enabled "unusedDeps") {
           command = "cargo-unused-deps";
           description = "Fail on unused dependencies or any other warning";
+          section = "Check";
         }
         ++ lib.optional (enabled "unusedDeps" && config.rust-toolchains.unusedDeps.devDependencies.enable) {
           command = "cargo-unused-dev-deps";
           description = "Fail on unused dev-dependencies (cargo-shear)";
+          section = "Check";
         }
         ++ lib.optional (enabled "jjFix") {
           command = "jj fix";
           description = "Format changed Rust and Nix files";
+          section = "Develop";
         }
         ++ lib.optional (enabled "cargoDeny") {
           command = "cargo-deny-check";
           description = "Check advisories, licenses, bans and sources";
+          section = "Check";
         }
         ++ lib.optionals (enabled "skills") [
           {
             command = "skills-install";
             description = "Download the agent skills pinned in the lockfile";
+            section = "Agents";
           }
           {
             command = "skills-bump [TAG]";
             description = "Pin the agent skills to the latest release or TAG";
+            section = "Agents";
           }
         ]
         ++ lib.optional (enabled "checks") {
           command = "nix flake check";
           description = "Build, lint and test in the Nix sandbox";
+          section = "Check";
         }
         ++ [
           {
             command = "nix flake update rust-toolchains";
             description = "Pick up a newer pinned toolchain and tooling";
+            section = "Maintain";
           }
         ];
 
       rust-toolchains.devShell.shellHook = lib.mkIf cfg.enable (lib.mkAfter (
-        import ../lib/banner.nix {inherit lib pkgs;} {inherit (cfg) title commands;}
+        import ../lib/banner.nix {inherit lib pkgs;} {inherit (cfg) title sectionOrder commands;}
       ));
     };
   });

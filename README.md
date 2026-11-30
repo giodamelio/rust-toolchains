@@ -21,16 +21,16 @@ nix run github:giodamelio/rust-toolchains#init
 
 ## Generate a project with init
 
-| Option           | Values                                                                   | Default                        |
-| ---------------- | ------------------------------------------------------------------------ | ------------------------------ |
-| `--template`     | `basic`, `axum`                                                          | asked, `basic` with `--silent` |
-| `--name`         | crate name                                                               | asked                          |
-| `channel`        | `stable`, `nightly`                                                      | `stable`                       |
-| `modules`        | `prek`, `jjFix`, `checks`, `banner`, `unusedDeps`, `cargoDeny`, `skills` | all                            |
-| `install_skills` | `true`, `false`                                                          | `false`                        |
-| `vcs`            | `jj`, `git`, `none` (those on `PATH`)                                    | `jj`, else `git`, else `none`  |
-| `publish`        | `true`, `false`                                                          | `false`                        |
-| `license`        | `MIT OR Apache-2.0`, `MIT`, `Apache-2.0`                                 | `MIT OR Apache-2.0`            |
+| Option           | Values                                                                                  | Default                        |
+| ---------------- | --------------------------------------------------------------------------------------- | ------------------------------ |
+| `--template`     | `basic`, `axum`                                                                         | asked, `basic` with `--silent` |
+| `--name`         | crate name                                                                              | asked                          |
+| `channel`        | `stable`, `nightly`                                                                     | `stable`                       |
+| `modules`        | `prek`, `jjFix`, `checks`, `banner`, `unusedDeps`, `cargoDeny`, `skills`, `updateCheck` | all                            |
+| `install_skills` | `true`, `false`                                                                         | `false`                        |
+| `vcs`            | `jj`, `git`, `none` (those on `PATH`)                                                   | `jj`, else `git`, else `none`  |
+| `publish`        | `true`, `false`                                                                         | `false`                        |
+| `license`        | `MIT OR Apache-2.0`, `MIT`, `Apache-2.0`                                                | `MIT OR Apache-2.0`            |
 
 ```sh
 nix run github:giodamelio/rust-toolchains#init -- \
@@ -59,7 +59,7 @@ devShells.${system}.default = pkgs.mkShell {
 | `jj-fix`       | `jj fix` tools for rustfmt and alejandra                                                         | `jjFix.enable`, `jjFix.edition`, `jjFix.tools.<name>`                                    |
 | `checks`       | `rust-build`, `rust-fmt`, `rust-clippy`, `rust-test`                                             | `checks.enable`, `checks.package`, `checks.nativeBuildInputs`, `checks.buildInputs`      |
 | `formatter`    | `formatter` set to alejandra                                                                     |                                                                                          |
-| `banner`       | a box of common commands on shell entry                                                          | `banner.enable`, `banner.title`, `banner.commands`                                       |
+| `banner`       | a box of common commands on shell entry                                                          | `banner.enable`, `banner.title`, `banner.commands`, `banner.sectionOrder`                |
 | `unused-deps`  | `cargo-unused-deps`, `cargo-unused-dev-deps` (pre-push)                                          | `unusedDeps.enable`, `unusedDeps.package`, `unusedDeps.devDependencies.{enable,package}` |
 | `cargo-deny`   | `cargo-deny-check` (pre-push)                                                                    | `cargoDeny.enable`, `cargoDeny.settings`                                                 |
 | `skills`       | an offline agent skills check on shell entry, `skills-install`, `skills-bump`                    | `skills.enable`, `skills.lockFile`, `skills.dir`, `skills.linkDirs`                      |
