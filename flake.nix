@@ -25,6 +25,7 @@
       builtins.fetchurl {inherit (pin) url sha256;};
 
     components = ["rustc" "cargo" "clippy" "rustfmt" "rust-src" "rust-analyzer"];
+    buildComponents = ["rustc" "cargo" "rust-std"];
 
     # Built from pkgs.formats.toml rather than treefmt-nix, which would become
     # an input of every downstream lock.
@@ -62,11 +63,17 @@
   in {
     # Stable follows fenix as locked in this repo's flake.lock, so bumping it is
     # `nix flake update fenix`. Nightly is pinned by date in nightly.json.
+    # The -minimal toolchains are for package builds: with rust-src in the
+    # sysroot, rustc resolves std's /rustc/<hash> paths to store paths that
+    # panic locations embed, making the whole toolchain a runtime dependency.
     packages = eachSystem (system: let
       fenixPkgs = fenix.packages.${system};
+      nightlyPkgs = fenixPkgs.fromManifestFile nightlyManifest;
     in {
       stable = fenixPkgs.stable.withComponents components;
-      nightly = (fenixPkgs.fromManifestFile nightlyManifest).withComponents components;
+      nightly = nightlyPkgs.withComponents components;
+      stable-minimal = fenixPkgs.stable.withComponents buildComponents;
+      nightly-minimal = nightlyPkgs.withComponents buildComponents;
     });
 
     formatter = eachSystem mkTreefmt;

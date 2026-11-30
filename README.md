@@ -52,7 +52,7 @@ devShells.${system}.default = pkgs.mkShell {
 
 | Module        | Adds                                                                          | Options                                                                                  |
 | ------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `toolchain`   | the pinned toolchain and a matching `rustPlatform`                            | `channel`, `toolchain`, `rustPlatform`                                                   |
+| `toolchain`   | the pinned toolchain and a matching `rustPlatform` without rust-src           | `channel`, `toolchain`, `buildToolchain`, `rustPlatform`                                 |
 | `test-runner` | `cargo-test-auto` (nextest if `.config/nextest.toml`)                         | `testRunner`                                                                             |
 | `devshell`    | `devShells.default`                                                           | `devShell.packages`, `devShell.shellHook`                                                |
 | `prek`        | pre-commit and pre-push hooks                                                 | `prek.enable`, `prek.hooks.<id>`, `prek.allHooksInPreCommit`                             |
