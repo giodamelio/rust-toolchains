@@ -21,16 +21,16 @@ nix run github:giodamelio/rust-toolchains#init
 
 ## Generate a project with init
 
-| Option           | Values                                                                                  | Default                        |
-| ---------------- | --------------------------------------------------------------------------------------- | ------------------------------ |
-| `--template`     | `basic`, `axum`                                                                         | asked, `basic` with `--silent` |
-| `--name`         | crate name                                                                              | asked                          |
-| `channel`        | `stable`, `nightly`                                                                     | `stable`                       |
-| `modules`        | `prek`, `jjFix`, `checks`, `banner`, `unusedDeps`, `cargoDeny`, `skills`, `updateCheck` | all                            |
-| `install_skills` | `true`, `false`                                                                         | `false`                        |
-| `vcs`            | `jj`, `git`, `none` (those on `PATH`)                                                   | `jj`, else `git`, else `none`  |
-| `publish`        | `true`, `false`                                                                         | `false`                        |
-| `license`        | `MIT OR Apache-2.0`, `MIT`, `Apache-2.0`                                                | `MIT OR Apache-2.0`            |
+| Option           | Values                                                                                                 | Default                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------ |
+| `--template`     | `basic`, `axum`                                                                                        | asked, `basic` with `--silent` |
+| `--name`         | crate name                                                                                             | asked                          |
+| `channel`        | `stable`, `nightly`                                                                                    | `stable`                       |
+| `modules`        | `prek`, `jjFix`, `checks`, `banner`, `unusedDeps`, `cargoDeny`, `skills`, `updateCheck`, `mrBoxington` | all                            |
+| `install_skills` | `true`, `false`                                                                                        | `false`                        |
+| `vcs`            | `jj`, `git`, `none` (those on `PATH`)                                                                  | `jj`, else `git`, else `none`  |
+| `publish`        | `true`, `false`                                                                                        | `false`                        |
+| `license`        | `MIT OR Apache-2.0`, `MIT`, `Apache-2.0`                                                               | `MIT OR Apache-2.0`            |
 
 ```sh
 nix run github:giodamelio/rust-toolchains#init -- \
@@ -64,6 +64,7 @@ devShells.${system}.default = pkgs.mkShell {
 | `cargo-deny`   | `cargo-deny-check` (pre-push)                                                                    | `cargoDeny.enable`, `cargoDeny.settings`                                                 |
 | `skills`       | an offline agent skills check on shell entry, `skills-install`, `skills-bump`                    | `skills.enable`, `skills.lockFile`, `skills.dir`, `skills.linkDirs`                      |
 | `update-check` | a box on shell entry and a pre-commit hook when rust-toolchains has newer commits, checked daily | `updateCheck.enable`, `updateCheck.gitHook.enable`                                       |
+| `mr-boxington` | a red box on shell entry listing the checks `mbx doctor` fails, only when mbx is on `PATH`       | `mrBoxington.enable`                                                                     |
 
 ## Manage agent skills
 

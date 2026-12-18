@@ -20,6 +20,7 @@
     cargo-deny = mk "cargo-deny";
     skills = mk "skills";
     update-check = mk "update-check";
+    mr-boxington = mk "mr-boxington";
   };
 in
   modules

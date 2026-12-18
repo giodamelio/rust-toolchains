@@ -34,8 +34,9 @@ choices = [
   { value = "cargoDeny", label = "cargoDeny: cargo-deny pre-push hook" },
   { value = "skills", label = "skills: agent skills lockfile check" },
   { value = "updateCheck", label = "updateCheck: daily check for a newer rust-toolchains" },
+  { value = "mrBoxington", label = "mrBoxington: warn when an installed mbx fails mbx doctor" },
 ]
-default = ["prek", "jjFix", "checks", "banner", "unusedDeps", "cargoDeny", "skills", "updateCheck"]
+default = ["prek", "jjFix", "checks", "banner", "unusedDeps", "cargoDeny", "skills", "updateCheck", "mrBoxington"]
 
 # The init wrapper fills in both counts from the base template's lockfile.
 [conditional.'modules.contains("skills")'.placeholders.install_skills]
